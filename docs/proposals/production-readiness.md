@@ -39,6 +39,7 @@ Kyverno Authz works for demos, but several gaps block production use:
 
 - A full audit log. Reports give a bounded, recent view of decisions. For a complete audit trail, export decisions to a log pipeline.
 - Replacing the MCP authorization built into agentgateway.
+- Moving the authz evaluation modes to schema-based CEL. See [Related work](#related-work).
 
 ## Definition of done
 
@@ -176,6 +177,8 @@ Options for the `ext_proc` mode:
 
 Mode constants belong in `kyverno/api`, so its maintainers decide. Avoid merging `EnvoyProcessor` until then.
 
+In the longer term, schema-based CEL evaluation could define new payload types from a schema instead of a dedicated mode (see [Related work](#related-work)). Keep the number of new modes small, and make them easy to deprecate.
+
 ### P7: Bounded decision reports
 
 Requirements:
@@ -215,6 +218,10 @@ This changes the `kyverno/kyverno` chart, so its maintainers decide. Until then,
 ### P11: Convert demos to samples with runbooks
 
 Move the Agent Router demos to `samples/`, remove the slides, keep demo-specific code out of `pkg/`, and add a runbook to each sample that you can follow step by step. CI runs the runbooks on a schedule so they don't drift.
+
+## Related work
+
+- **Schema-driven CEL processing.** https://github.com/kyverno/kyverno/pull/17721 proposes a `PayloadSchema` resource and a `Schema` evaluation mode. Each payload's CEL types would come from a JSON Schema or a protobuf descriptor, not from Go types, a CEL library, and an evaluation mode per payload. The prototype is tracked in https://github.com/kyverno/kyverno/issues/18479, with a spike in https://github.com/kyverno/kyverno/pull/18362. It names an Envoy `CheckRequest` protobuf descriptor as a possible second example. If it succeeds, the `ext_authz` and `ext_proc` inputs could eventually come from schemas. Until schema-based evaluation is ready, the existing `Envoy` and `HTTP` modes stay, and this proposal doesn't depend on it.
 
 ## Suggested order
 
