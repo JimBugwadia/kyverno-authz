@@ -99,7 +99,7 @@ Each proposal names who decides it. "Kyverno Authz maintainers" means this repos
 | P3 | Allow-list redaction for decision records | Kyverno Authz maintainers | https://github.com/kyverno/kyverno-authz/pull/262 |
 | P4 | Exception namespace | Kyverno Authz maintainers, aligned with Kyverno | Needs an issue |
 | P5 | Each controller manages only its own policies | Kyverno and Kyverno Authz maintainers | Kyverno side merged in https://github.com/kyverno/kyverno/pull/18645. Authz side needs an issue. |
-| P6 | Evaluation mode names | `kyverno/api` maintainers | Proposal in https://github.com/kyverno/kyverno/issues/18611#issuecomment-6864534858. Needs an issue in `kyverno/api`. |
+| P6 | Evaluation mode names | Kyverno and Kyverno Authz maintainers, then `kyverno/api` | Recommended names awaiting confirmation in https://github.com/kyverno/kyverno/issues/18611#issuecomment-6864534858 |
 | P7 | Bounded decision reports | Kyverno Authz maintainers, with reports-server maintainers | Needs a design proposal |
 | P8 | `ext_proc` as a supported feature | Kyverno Authz maintainers | Needs an issue |
 | P9 | Deployment and sidecar models | Kyverno Authz maintainers | Needs an issue |
@@ -168,12 +168,18 @@ The `ext_proc` branches add a new mode, `EnvoyProcessor`. Current values:
 
 Options for the `ext_proc` mode:
 
-- **Prefix proxy-specific modes with the proxy name:** `EnvoyExtAuthz` (keeping `Envoy` as a deprecated alias) and `EnvoyExtProc`, with `HTTP` unchanged. This is proposed in https://github.com/kyverno/kyverno/issues/18611#issuecomment-6864534858, along with moving all mode constants to `kyverno/api`. agentgateway speaks the Envoy protocols, so it uses these modes too.
+- **Prefix proxy-specific modes with the proxy name (recommended):** `EnvoyExtAuthz` (keeping `Envoy` as a deprecated alias) and `EnvoyExtProc`, with `HTTP` unchanged. This is proposed in https://github.com/kyverno/kyverno/issues/18611#issuecomment-6864534858, along with moving all mode constants to `kyverno/api`. agentgateway speaks the Envoy protocols, so it uses these modes too.
 - **Name modes after the protocol only:** `ExtAuthz` and `ExtProc`. These are shorter, but they don't say which protocol family they come from.
 - **Keep `Envoy` and add `EnvoyExtProc`.** This needs no rename, but `Envoy` stays ambiguous once there are two Envoy protocols.
 - **Keep `Envoy` and add a phase field.** This avoids a new mode, but mixes two protocols with different inputs and outputs.
 
-Mode constants belong in `kyverno/api`, so its maintainers decide. Avoid merging `EnvoyProcessor` until then.
+**Status:** recommended, waiting for maintainers of both projects to confirm on https://github.com/kyverno/kyverno/issues/18611. Nothing uses these names yet.
+
+After maintainers confirm:
+
+- Add all mode constants to `kyverno/api` `modes.go`.
+- Rename `Envoy` to `EnvoyExtAuthz` in Kyverno Authz, and accept `Envoy` as a deprecated alias with an admission warning.
+- Use `EnvoyExtProc` in the reworked `ext_proc` server instead of `EnvoyProcessor`. Avoid merging `EnvoyProcessor` before then.
 
 In the longer term, schema-based CEL evaluation could define new payload types from a schema instead of a dedicated mode (see [Related work](#related-work)). Keep the number of new modes small, and make them easy to deprecate.
 
@@ -245,7 +251,7 @@ This order assumes agreement on the proposals. Each item gets an issue before an
 1. Fix the correctness and security bugs that don't need a design decision: C1, C2, C3, and S2.
 2. Readiness gating (P1), then the default decision (P2) once there's agreement.
 3. Exception rules (P4) and authz webhook scoping (P5).
-4. Mode names (P6), after `kyverno/api` maintainers agree.
+4. Mode names (P6), after maintainers confirm the recommended names.
 5. The decision reports design proposal (P7).
 6. The reworked `ext_proc` (P8), and agentgateway and Envoy Gateway e2e tests.
 7. TLS, tracing, chart hardening, and the sidecar model (P9).
@@ -255,7 +261,7 @@ This order assumes agreement on the proposals. Each item gets an issue before an
 
 1. **Default decision:** keep `allow`, switch to `deny`, or warn for one release first? (P2)
 2. **Exception namespace:** separate from Kyverno's, or shared? (P4)
-3. **Mode names:** `EnvoyExtAuthz` and `EnvoyExtProc`, protocol-only names, or a phase field? (P6)
+3. **Mode names:** do maintainers confirm the recommended `EnvoyExtAuthz` and `EnvoyExtProc`? (P6)
 4. **Reports:** are per-policy summaries enough, or do users need a recent decision log? (P7)
 5. **`ext_proc`:** a supported feature, or samples only? (P8)
 6. **Sidecar identity:** bind RBAC to the app's service account, or use a dedicated one? (P9)
