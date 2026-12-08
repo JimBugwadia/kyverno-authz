@@ -24,11 +24,9 @@ Kyverno Authz works for demos, but several gaps block production use:
 - Decision records can contain credentials.
 - Any user who can create a `PolicyException` in any namespace can exempt any authorization policy.
 - Reports grow with the number of pods, not with a fixed budget.
-- The Agent Router work (https://github.com/kyverno/kyverno-authz/pull/249 and https://github.com/kyverno/kyverno-authz/pull/250) adds `ext_proc` support and fixes, but the two branches implement some of the same features in different ways.
 
 ## Goals
 
-- Combine the Agent Router features into one supported implementation.
 - Support Envoy, Envoy Gateway, Istio, and agentgateway through the `ext_authz` and `ext_proc` gRPC protocols.
 - Run the same binary and configuration as a central Deployment or as an injected sidecar.
 - Select policies and policy exceptions from the cluster, as well as from files and OCI artifacts.
@@ -222,6 +220,23 @@ Move the Agent Router demos to `samples/`, remove the slides, keep demo-specific
 ## Related work
 
 - **Schema-driven CEL processing.** https://github.com/kyverno/kyverno/pull/17721 proposes a `PayloadSchema` resource and a `Schema` evaluation mode. Each payload's CEL types would come from a JSON Schema or a protobuf descriptor, not from Go types, a CEL library, and an evaluation mode per payload. The prototype is tracked in https://github.com/kyverno/kyverno/issues/18479, with a spike in https://github.com/kyverno/kyverno/pull/18362. It names an Envoy `CheckRequest` protobuf descriptor as a possible second example. If it succeeds, the `ext_authz` and `ext_proc` inputs could eventually come from schemas. Until schema-based evaluation is ready, the existing `Envoy` and `HTTP` modes stay, and this proposal doesn't depend on it.
+
+## Cleanup: Agent Router branches
+
+This is cleanup work, not a proposal, so it needs no maintainer decision.
+
+The two draft Agent Router PRs, https://github.com/kyverno/kyverno-authz/pull/249 and https://github.com/kyverno/kyverno-authz/pull/250, implement some of the same features in different ways. Instead of merging either branch, land each feature once, in its own PR:
+
+| Feature | Lands in |
+|---|---|
+| Report buffer mutex | Merged in https://github.com/kyverno/kyverno-authz/pull/257 |
+| Policy attribution and `--reports-filter` | Merged in https://github.com/kyverno/kyverno-authz/pull/258 |
+| Kube source deadlock and exception fixes | https://github.com/kyverno/kyverno-authz/pull/256 |
+| Request redaction | https://github.com/kyverno/kyverno-authz/pull/262 |
+| `ext_proc` server | A reworked PR, if maintainers agree to P8 |
+| Demos | Samples, if maintainers agree to P11 |
+
+When every feature has landed or has its own PR, close https://github.com/kyverno/kyverno-authz/pull/249 and https://github.com/kyverno/kyverno-authz/pull/250.
 
 ## Suggested order
 
